@@ -1,5 +1,6 @@
 package com.keepitsimple
 
+import android.app.Activity
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -9,6 +10,14 @@ import android.util.Log
 import java.time.LocalDateTime
 
 object TaskActions {
+    /** Crée la tâche dictée, programme son rappel et l'envoie vers les services connectés. */
+    fun add(a: Activity, text: String, onError: (String) -> Unit): Task {
+        val task = TaskStore(a).add(VoiceParser.parse(text))
+        Reminders.schedule(a, task)
+        CloudSync.push(a, task, onError)
+        return task
+    }
+
     /**
      * Termine une tâche. Si elle est récurrente, l'occurrence est archivée dans « Terminées »
      * et la tâche reste à faire avec l'échéance suivante (même numéro). Renvoie la tâche suivante éventuelle.

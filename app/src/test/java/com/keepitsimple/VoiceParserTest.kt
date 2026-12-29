@@ -81,4 +81,10 @@ class VoiceParserTest {
         assertEquals("Sortir le gâteau", t.title); assertTrue(t.alarm)
     }
     @Test fun rappelSimpleSansAlarme() = assertFalse(VoiceParser.parse("appeler Paul demain à 18h", now).alarm)
+
+    // Widget : un ordre ne doit jamais devenir une tâche, ni l'inverse
+    @Test fun ordres() = listOf("supprime la 3", "j'ai fini appeler Paul", "lis mes tâches", "envoie le récap", "synchronise", "ferme l'application")
+        .forEach { assertTrue(it, VoiceCommand.matches(it)) }
+    @Test fun taches() = listOf("rappelle-moi d'appeler Paul demain à 18h", "envoie un mail à Paul demain", "fermer les volets tous les soirs")
+        .forEach { assertFalse(it, VoiceCommand.matches(it)) }
 }

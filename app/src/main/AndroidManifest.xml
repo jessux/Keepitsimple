@@ -43,7 +43,15 @@
         <activity android:name=".AlarmActivity" android:exported="false" android:showWhenLocked="true"
             android:turnScreenOn="true" android:excludeFromRecents="true" android:launchMode="singleInstance"
             android:taskAffinity="" />
+        <activity android:name=".DictateActivity" android:exported="false" android:excludeFromRecents="true"
+            android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service android:name=".AlarmService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <receiver android:name=".MicWidget" android:exported="false" android:label="@string/widget_mic">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_mic" />
+        </receiver>
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".RecapReceiver" android:exported="false" />
         <receiver android:name=".SyncReceiver" android:exported="false" />

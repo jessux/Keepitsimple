@@ -55,6 +55,25 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         @Volatile var visible = false
+
+        /** Commande dictée depuis le widget, exécutée une seule fois à l'affichage. */
+        var pendingVoice: String? = null
+
+        private val shortDate = DateTimeFormatter.ofPattern("EEE d MMM · HH:mm", Locale.FRENCH)
+
+        fun label(t: Task) = t.title + (t.due?.let { " — " + dueLabel(it).first } ?: " — sans date")
+
+        private fun dueLabel(due: LocalDateTime?): Pair<String, Int> {
+            if (due == null) return "Sans date" to R.color.muted
+            val now = LocalDateTime.now()
+            val time = due.format(DateTimeFormatter.ofPattern("HH:mm"))
+            return when {
+                due.isBefore(now) -> "En retard · " + due.format(DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)) to R.color.late
+                due.toLocalDate() == now.toLocalDate() -> "Aujourd'hui · $time" to R.color.today
+                due.toLocalDate() == now.toLocalDate().plusDays(1) -> "Demain · $time" to R.color.accent
+                else -> due.format(shortDate) to R.color.muted
+            }
+        }
     }
 
     private var updateReady = false
@@ -73,7 +92,6 @@ class MainActivity : AppCompatActivity() {
     private var resumed = false
 
     private val spoken = DateTimeFormatter.ofPattern("EEEE d MMMM 'à' HH'h'mm", Locale.FRENCH)
-    private val shortDate = DateTimeFormatter.ofPattern("EEE d MMM · HH:mm", Locale.FRENCH)
 
     private lateinit var status: TextView
     private lateinit var heard: TextView
@@ -148,7 +166,6 @@ class MainActivity : AppCompatActivity() {
         permissions.launch(needed.toTypedArray())
         Recap.scheduleDaily(this)
         PeriodicSync.schedule(this)
-        refresh()
         // À chaque lancement : vérification immédiate et installation directe de la nouvelle version
         if (savedInstanceState == null) checkUpdate(force = true, install = true)
     }
@@ -157,9 +174,11 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         resumed = true
         visible = true
+        refresh() // une tâche a pu être ajoutée depuis le widget
         checkUpdate(force = false)
         if (hasMic() && !paused) listen()
         sync(announce = false)
+        handler.post { pendingVoice?.let { pendingVoice = null; handle(it) } }
     }
 
     /** Récupère les changements faits dans Google Tasks. */
@@ -326,26 +345,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun handle(text: String) {
         val t = text.trim()
-        val read = Regex("^(lis|lire|liste|quelles sont)\\b.*", RegexOption.IGNORE_CASE)
-        val delete = Regex("^(supprime|efface|enlève|retire)\\s*(la tâche\\s*)?(.*)$", RegexOption.IGNORE_CASE)
-        val finish = Regex("^(terminé|termine|j'ai fini|j'ai fait|fait|valide)\\b\\s*(la tâche\\s*)?(.*)$", RegexOption.IGNORE_CASE)
-        val connect = Regex("^(connecte|connecter|connexion|déconnecte|déconnecter)\\b.*(google|microsoft)", RegexOption.IGNORE_CASE)
-        val help = Regex("^(aide|tutoriel|présentation|comment ça marche)\\b.*", RegexOption.IGNORE_CASE)
-        val pause = Regex("^(pause|stop|arrête d'écouter|tais-toi)\\b.*", RegexOption.IGNORE_CASE)
-        val close = Regex("^(ferme|fermer|quitte|quitter)\\s*(l'application|l'appli|l'app|kis|keep it simple)?$", RegexOption.IGNORE_CASE)
-        // « envoie le récap » ; « envoie un mail à Paul demain » reste une tâche
-        val updateCmd = Regex("^(mets à jour|mise à jour|installe la mise à jour)\\b.*(application|appli|kis)\\b.*", RegexOption.IGNORE_CASE)
-        val syncCmd = Regex("^(synchronise|synchroniser|synchro|mets à jour)\\b.*", RegexOption.IGNORE_CASE)
-        val recap = Regex("^(envoie|envoyer|envoi)\\b.*(récap|récapitulatif|tâches en retard).*", RegexOption.IGNORE_CASE)
-        // « récap à 7h30 » ; « heure du récap » ouvre le sélecteur d'heure
-        val recapTime = Regex("^(heure du |change l'heure du )?(récap|récapitulatif)\\b(.*)$", RegexOption.IGNORE_CASE)
-        val m = delete.find(t)
-        val f = finish.find(t)
-        val c = connect.find(t)
+        val m = VoiceCommand.delete.find(t)
+        val f = VoiceCommand.finish.find(t)
+        val c = VoiceCommand.connect.find(t)
         when {
-            updateCmd.matches(t) -> checkUpdate(force = true, announce = true)
-            syncCmd.matches(t) -> sync(announce = true)
-            recapTime.matches(t) -> {
+            VoiceCommand.updateCmd.matches(t) -> checkUpdate(force = true, announce = true)
+            VoiceCommand.syncCmd.matches(t) -> sync(announce = true)
+            VoiceCommand.recapTime.matches(t) -> {
                 val hm = Regex("(\\d{1,2})\\s*(?:h|heures?|:)\\s*(\\d{2})?").find(t)
                 val h = hm?.groupValues?.get(1)?.toInt()
                 val min = hm?.groupValues?.get(2)?.toIntOrNull() ?: 0
@@ -354,16 +360,16 @@ class MainActivity : AppCompatActivity() {
                     TimePickerDialog(this, { _, hh, mm -> setRecapTime(LocalTime.of(hh, mm)) }, cur.hour, cur.minute, true).show()
                 }
             }
-            recap.matches(t) -> {
+            VoiceCommand.recap.matches(t) -> {
                 say("J'envoie le récapitulatif")
                 Thread {
                     val msg = try { Recap.send(this) } catch (e: Exception) { "Récap non envoyé : " + GoogleTasks.failure(e, "Gmail") }
                     runOnUiThread { say(msg) }
                 }.start()
             }
-            close.matches(t) -> finishAndRemoveTask()
-            help.matches(t) -> startActivity(Intent(this, OnboardingActivity::class.java))
-            pause.matches(t) -> pauseListening()
+            VoiceCommand.close.matches(t) -> finishAndRemoveTask()
+            VoiceCommand.help.matches(t) -> startActivity(Intent(this, OnboardingActivity::class.java))
+            VoiceCommand.pause.matches(t) -> pauseListening()
             c != null -> {
                 val google = c.groupValues[2].lowercase() == "google"
                 if (c.groupValues[1].lowercase().startsWith("déconnect")) {
@@ -379,7 +385,7 @@ class MainActivity : AppCompatActivity() {
                     say("Microsoft To Do est désactivé")
                 } else MicrosoftTodo.connect(this)
             }
-            read.matches(t) -> say(
+            VoiceCommand.read.matches(t) -> say(
                 if (tasks.isEmpty()) "Aucune tâche" else tasks.joinToString(". ", "${tasks.size} tâches. ") { "${it.num} : ${spokenLabel(it)}" }
             )
             m != null -> {
@@ -389,9 +395,7 @@ class MainActivity : AppCompatActivity() {
             // « termine le rapport vendredi » sans tâche correspondante = nouvelle tâche
             f != null && find(tasks, f.groupValues[3]) != null -> setDone(find(tasks, f.groupValues[3])!!, true)
             else -> {
-                val task = store.add(VoiceParser.parse(t))
-                Reminders.schedule(this, task)
-                CloudSync.push(this, task, ::say)
+                val task = TaskActions.add(this, t, ::say)
                 refresh()
                 // Pas de relecture vocale (gain de temps) : seuls les problèmes sont annoncés, brièvement
                 when {
@@ -511,8 +515,6 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun label(t: Task) = t.title + (t.due?.let { " — " + dueLabel(it).first } ?: "")
-
     private fun spokenLabel(t: Task) = t.title + (t.due?.let { ", " + it.format(spoken) } ?: "")
 
     private fun refresh() {
@@ -597,18 +599,6 @@ class MainActivity : AppCompatActivity() {
                 c.drawText(label, x, y, textPaint)
             }
             super.onChildDraw(c, rv, vh, dX, dY, state, active)
-        }
-    }
-
-    private fun dueLabel(due: LocalDateTime?): Pair<String, Int> {
-        if (due == null) return "Sans date" to R.color.muted
-        val now = LocalDateTime.now()
-        val time = due.format(DateTimeFormatter.ofPattern("HH:mm"))
-        return when {
-            due.isBefore(now) -> "En retard · " + due.format(DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)) to R.color.late
-            due.toLocalDate() == now.toLocalDate() -> "Aujourd'hui · $time" to R.color.today
-            due.toLocalDate() == now.toLocalDate().plusDays(1) -> "Demain · $time" to R.color.accent
-            else -> due.format(shortDate) to R.color.muted
         }
     }
 }

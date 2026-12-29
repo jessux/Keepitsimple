@@ -255,3 +255,23 @@ object VoiceParser {
         return t.replaceFirstChar { it.uppercase() }.ifEmpty { "Tâche" }
     }
 }
+
+/** Phrases qui sont des ordres (lire, supprimer, terminer…) et non une tâche à créer. */
+object VoiceCommand {
+    val read = Regex("^(lis|lire|liste|quelles sont)\\b.*", RegexOption.IGNORE_CASE)
+    val delete = Regex("^(supprime|efface|enlève|retire)\\s*(la tâche\\s*)?(.*)$", RegexOption.IGNORE_CASE)
+    val finish = Regex("^(terminé|termine|j'ai fini|j'ai fait|fait|valide)\\b\\s*(la tâche\\s*)?(.*)$", RegexOption.IGNORE_CASE)
+    val connect = Regex("^(connecte|connecter|connexion|déconnecte|déconnecter)\\b.*(google|microsoft)", RegexOption.IGNORE_CASE)
+    val help = Regex("^(aide|tutoriel|présentation|comment ça marche)\\b.*", RegexOption.IGNORE_CASE)
+    val pause = Regex("^(pause|stop|arrête d'écouter|tais-toi)\\b.*", RegexOption.IGNORE_CASE)
+    val close = Regex("^(ferme|fermer|quitte|quitter)\\s*(l'application|l'appli|l'app|kis|keep it simple)?$", RegexOption.IGNORE_CASE)
+    // « envoie le récap » ; « envoie un mail à Paul demain » reste une tâche
+    val updateCmd = Regex("^(mets à jour|mise à jour|installe la mise à jour)\\b.*(application|appli|kis)\\b.*", RegexOption.IGNORE_CASE)
+    val syncCmd = Regex("^(synchronise|synchroniser|synchro|mets à jour)\\b.*", RegexOption.IGNORE_CASE)
+    val recap = Regex("^(envoie|envoyer|envoi)\\b.*(récap|récapitulatif|tâches en retard).*", RegexOption.IGNORE_CASE)
+    // « récap à 7h30 » ; « heure du récap » ouvre le sélecteur d'heure
+    val recapTime = Regex("^(heure du |change l'heure du )?(récap|récapitulatif)\\b(.*)$", RegexOption.IGNORE_CASE)
+
+    fun matches(text: String) = listOf(read, delete, finish, connect, help, pause, close, updateCmd, syncCmd, recap, recapTime)
+        .any { it.containsMatchIn(text.trim()) }
+}

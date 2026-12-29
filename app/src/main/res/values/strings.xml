@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">KIS</string>
     <string name="app_full_name">Keep It Simple</string>
+    <string name="widget_mic">Dicter une tâche</string>
 </resources>
