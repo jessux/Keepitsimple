@@ -1,16 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetMic"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:contentDescription="@string/widget_mic"
+    android:gravity="center"
+    android:orientation="vertical">
 
     <ImageView
-        android:id="@+id/widgetMic"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
-        android:layout_gravity="center"
-        android:background="@drawable/circle"
-        android:backgroundTint="@color/accent"
-        android:contentDescription="@string/widget_mic"
-        android:padding="14dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
         android:src="@drawable/ic_mic" />
-</FrameLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:paddingHorizontal="5dp"
+        android:shadowColor="#FF000000"
+        android:shadowDy="1"
+        android:shadowRadius="5"
+        android:text="@string/widget_name"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp" />
+</LinearLayout>

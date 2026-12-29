@@ -46,7 +46,7 @@
         <activity android:name=".DictateActivity" android:exported="false" android:excludeFromRecents="true"
             android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service android:name=".AlarmService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
-        <receiver android:name=".MicWidget" android:exported="false" android:label="@string/widget_mic">
+        <receiver android:name=".MicWidget" android:exported="false" android:label="@string/widget_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

@@ -19,7 +19,7 @@ Réveil (ça sonne jusqu'à ce qu'on touche la notification, même en silencieux
 
 Commandes : « lis mes tâches » (lecture vocale), « supprime appeler Paul », « ferme l'application », « pause » (toucher le micro pour reprendre).
 
-Widget « Dicter une tâche » (appui long sur l'écran d'accueil → Widgets → KIS) : un bouton micro pour ajouter
+Widget « Dis à KIS » (appui long sur l'écran d'accueil → Widgets → KIS) : un bouton micro pour ajouter
 une tâche sans ouvrir l'application. Les commandes (« supprime… », « lis mes tâches ») ouvrent KIS pour s'exécuter.
 
 Build : `./gradlew assembleDebug` — tests : `./gradlew testDebugUnitTest`.
