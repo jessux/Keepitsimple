@@ -44,7 +44,7 @@ object Pro {
     fun start(c: Context, onChange: () -> Unit) {
         this.onChange = onChange
         val app = c.applicationContext
-        billing?.let { if (it.isReady) refresh(app); return }
+        if (billing != null) return refresh(app)
         val client = BillingClient.newBuilder(app).enableAutoServiceReconnection()
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .setListener { r, list ->

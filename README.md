@@ -72,3 +72,8 @@ une modification locale en attente n'est pas écrasée par Google.
 pendant l'installation). En cours d'utilisation, vérification toutes les heures, installée quand on la quitte. « mets à jour l'application » force la vérification.
 Une seule fois : autoriser KIS à installer des applications inconnues (l'app ouvre le réglage).
 Android 12+ : silencieux à partir de la 2ᵉ mise à jour ; avant, une notification demande de confirmer.
+
+## Version Google Play
+
+`./gradlew bundleRelease` (workflow « Google Play ») : même application sans la mise à jour GitHub ni le récap Gmail ;
+Google Tasks, tâches récurrentes et widget débloqués par l'achat unique `complet`. Code propre à chaque version : `app/src/release` et `app/src/debug`.
