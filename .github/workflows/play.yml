@@ -36,7 +36,8 @@ jobs:
           echo "$KEY" | base64 -d > "$RUNNER_TEMP/upload.p12"
           AAB=app/build/outputs/bundle/release/app-release.aab
           jarsigner -keystore "$RUNNER_TEMP/upload.p12" -storepass:env PASS "$AAB" upload
-          jarsigner -verify "$AAB"
+          # jarsigner -verify accepte aussi un fichier non signé : on contrôle l'empreinte de la clé d'importation
+          keytool -printcert -jarfile "$AAB" | grep "SHA1: 95:87:03:9E:CD:DB:55:D1:15:26:06:85:60:15:D6:60:A1:7D:CA:DF"
       - uses: actions/upload-artifact@v4
         with:
           name: kis-aab
