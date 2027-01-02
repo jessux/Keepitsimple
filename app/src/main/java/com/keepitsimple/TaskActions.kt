@@ -12,7 +12,7 @@ import java.time.LocalDateTime
 object TaskActions {
     /** Crée la tâche dictée, programme son rappel et l'envoie vers les services connectés. */
     fun add(a: Activity, text: String, onError: (String) -> Unit): Task {
-        val task = TaskStore(a).add(VoiceParser.parse(text))
+        val task = TaskStore(a).add(VoiceParser.parse(text).let { if (Pro.unlocked(a)) it else it.copy(repeat = null) })
         Reminders.schedule(a, task)
         CloudSync.push(a, task, onError)
         return task

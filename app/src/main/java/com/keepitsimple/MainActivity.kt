@@ -59,6 +59,9 @@ class MainActivity : AppCompatActivity() {
         /** Commande dictée depuis le widget, exécutée une seule fois à l'affichage. */
         var pendingVoice: String? = null
 
+        /** Version Google Play : option payante demandée depuis le widget, présentée à l'affichage. */
+        var pendingOffer: String? = null
+
         private val shortDate = DateTimeFormatter.ofPattern("EEE d MMM · HH:mm", Locale.FRENCH)
 
         fun label(t: Task) = t.title + (t.due?.let { " — " + dueLabel(it).first } ?: " — sans date")
@@ -127,6 +130,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         setContentView(R.layout.activity_main)
+        padForSystemBars()
         store = TaskStore(this)
 
         status = findViewById(R.id.status)
@@ -136,7 +140,10 @@ class MainActivity : AppCompatActivity() {
         tabs = findViewById(R.id.tabs)
         empty = findViewById(R.id.empty)
         list = findViewById(R.id.list)
-        findViewById<TextView>(R.id.version).text = "v" + BuildConfig.VERSION_NAME
+        findViewById<TextView>(R.id.version).apply {
+            text = "v" + BuildConfig.VERSION_NAME
+            if (BuildConfig.PLAY) setOnClickListener { offer() }
+        }
         findViewById<TextView>(R.id.today).text =
             LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH)).replaceFirstChar { it.uppercase() }
 
@@ -175,10 +182,31 @@ class MainActivity : AppCompatActivity() {
         resumed = true
         visible = true
         refresh() // une tâche a pu être ajoutée depuis le widget
+        showPro()
+        Pro.start(this, ::showPro)
         checkUpdate(force = false)
         if (hasMic() && !paused) listen()
         sync(announce = false)
         handler.post { pendingVoice?.let { pendingVoice = null; handle(it) } }
+        pendingOffer?.let { pendingOffer = null; offer(it) }
+    }
+
+    // ---------- Version complète (Google Play) ----------
+
+    /** En haut à droite : accès à la version complète tant qu'elle n'est pas achetée. */
+    private fun showPro() {
+        if (!BuildConfig.PLAY) return
+        findViewById<TextView>(R.id.version).apply {
+            val owned = Pro.unlocked(this@MainActivity)
+            text = if (owned) "v" + BuildConfig.VERSION_NAME else "Version complète"
+            setTextColor(ContextCompat.getColor(context, if (owned) R.color.muted else R.color.accent))
+        }
+    }
+
+    private fun offer(intro: String? = null) {
+        val wasPaused = paused
+        pauseListening()
+        Pro.offer(this, intro) { if (!wasPaused) resumeListening() }
     }
 
     /** Récupère les changements faits dans Google Tasks. */
@@ -206,6 +234,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun checkUpdate(force: Boolean, announce: Boolean = false, install: Boolean = false) {
+        if (BuildConfig.PLAY) { if (announce) say("KIS se met à jour depuis le Play Store"); return }
         Thread {
             val (result, version) = try { Updater.check(this, force, install) } catch (e: Exception) { null to null }
             runOnUiThread {
@@ -351,7 +380,8 @@ class MainActivity : AppCompatActivity() {
         when {
             VoiceCommand.updateCmd.matches(t) -> checkUpdate(force = true, announce = true)
             VoiceCommand.syncCmd.matches(t) -> sync(announce = true)
-            VoiceCommand.recapTime.matches(t) -> {
+            BuildConfig.PLAY && VoiceCommand.full.matches(t) -> offer()
+            !BuildConfig.PLAY && VoiceCommand.recapTime.matches(t) -> {
                 val hm = Regex("(\\d{1,2})\\s*(?:h|heures?|:)\\s*(\\d{2})?").find(t)
                 val h = hm?.groupValues?.get(1)?.toInt()
                 val min = hm?.groupValues?.get(2)?.toIntOrNull() ?: 0
@@ -360,7 +390,7 @@ class MainActivity : AppCompatActivity() {
                     TimePickerDialog(this, { _, hh, mm -> setRecapTime(LocalTime.of(hh, mm)) }, cur.hour, cur.minute, true).show()
                 }
             }
-            VoiceCommand.recap.matches(t) -> {
+            !BuildConfig.PLAY && VoiceCommand.recap.matches(t) -> {
                 say("J'envoie le récapitulatif")
                 Thread {
                     val msg = try { Recap.send(this) } catch (e: Exception) { "Récap non envoyé : " + GoogleTasks.failure(e, "Gmail") }
@@ -377,6 +407,8 @@ class MainActivity : AppCompatActivity() {
                         if (google) remove("google") else { remove("ms_refresh"); remove("ms_list") }
                     }.apply()
                     say(if (google) "Google Tasks déconnecté" else "Microsoft To Do déconnecté")
+                } else if (google && !Pro.unlocked(this)) {
+                    offer("La synchronisation Google Tasks fait partie de la version complète.")
                 } else if (google) {
                     GoogleTasks.connect(this, { googleConsent.launch(IntentSenderRequest.Builder(it).build()) }) { error ->
                         say(if (error == null) "Google connecté" else GoogleTasks.errorMessage(error))
@@ -395,8 +427,10 @@ class MainActivity : AppCompatActivity() {
             // « termine le rapport vendredi » sans tâche correspondante = nouvelle tâche
             f != null && find(tasks, f.groupValues[3]) != null -> setDone(find(tasks, f.groupValues[3])!!, true)
             else -> {
+                val locked = !Pro.unlocked(this) && VoiceParser.parse(t).repeat != null
                 val task = TaskActions.add(this, t, ::say)
                 refresh()
+                if (locked) return offer("« ${task.title} » est notée une seule fois. Les répétitions font partie de la version complète.")
                 // Pas de relecture vocale (gain de temps) : seuls les problèmes sont annoncés, brièvement
                 when {
                     task.due == null -> say("Pas de date")
@@ -462,6 +496,7 @@ class MainActivity : AppCompatActivity() {
         val wasPaused = paused
         pauseListening() // pas d'écoute pendant la saisie
         val v = layoutInflater.inflate(R.layout.dialog_edit, null)
+        var showOffer = false
         val title = v.findViewById<EditText>(R.id.editTitle).apply { setText(task.title) }
         val dateBtn = v.findViewById<MaterialButton>(R.id.editDate)
         val timeBtn = v.findViewById<MaterialButton>(R.id.editTime)
@@ -497,11 +532,13 @@ class MainActivity : AppCompatActivity() {
             .setView(v)
             .setNegativeButton("Annuler", null)
             .setPositiveButton("Enregistrer") { _, _ ->
+                val wanted = if (date == null) null else repeatChoices[repeatSpinner.selectedItemPosition]
+                val locked = wanted != null && wanted != task.repeat && !Pro.unlocked(this)
                 store.patch(task.id) {
                     it.copy(
                         title = title.text.toString().trim().ifEmpty { task.title },
                         due = date?.atTime(time),
-                        repeat = if (date == null) null else repeatChoices[repeatSpinner.selectedItemPosition],
+                        repeat = if (locked) task.repeat else wanted,
                         alarm = alarmBox.isChecked
                     )
                 }
@@ -510,8 +547,12 @@ class MainActivity : AppCompatActivity() {
                 Reminders.schedule(this, updated)
                 GoogleTasks.push(this, updated, ::say)
                 refresh()
+                if (locked) showOffer = true
             }
-            .setOnDismissListener { if (!wasPaused) resumeListening() }
+            .setOnDismissListener {
+                if (!wasPaused) resumeListening()
+                if (showOffer) offer("Les répétitions font partie de la version complète.")
+            }
             .show()
     }
 

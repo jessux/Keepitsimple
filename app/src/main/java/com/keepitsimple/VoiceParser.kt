@@ -272,6 +272,9 @@ object VoiceCommand {
     // « récap à 7h30 » ; « heure du récap » ouvre le sélecteur d'heure
     val recapTime = Regex("^(heure du |change l'heure du )?(récap|récapitulatif)\\b(.*)$", RegexOption.IGNORE_CASE)
 
+    // Version Google Play seulement
+    val full = Regex("^((achète|acheter|débloque|débloquer) )?(la )?version complète$", RegexOption.IGNORE_CASE)
+
     fun matches(text: String) = listOf(read, delete, finish, connect, help, pause, close, updateCmd, syncCmd, recap, recapTime)
         .any { it.containsMatchIn(text.trim()) }
 }

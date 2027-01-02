@@ -8,18 +8,23 @@ plugins {
 
 android {
     namespace = "com.keepitsimple"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.keepitsimple"
         minSdk = 26
-        targetSdk = 35
-        versionName = "0.15.2"
+        targetSdk = 36
+        versionName = "0.16.0"
         // versionCode déduit de versionName (0.3 -> 300) : chaque version s'installe par-dessus la précédente
         versionCode = versionName!!.split(".").map { it.toInt() }.let { it[0] * 10000 + it[1] * 100 + it.getOrElse(2) { 0 } }
         val props = Properties().apply {
             rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
         }
         buildConfigField("String", "MS_CLIENT_ID", "\"${props.getProperty("MS_CLIENT_ID", "")}\"")
+    }
+    // debug = version GitHub (APK, tout débloqué) ; release = version Google Play (AAB, achat unique) : voir src/debug et src/release
+    buildTypes {
+        debug { buildConfigField("boolean", "PLAY", "false") }
+        release { buildConfigField("boolean", "PLAY", "true") }
     }
     buildFeatures { buildConfig = true }
     // Clé de debug versionnée : même SHA-1 partout (local et CI), requis par l'ID client Google Android
@@ -46,5 +51,6 @@ dependencies {
     implementation("com.google.android.gms:play-services-auth:21.2.0")
     implementation("androidx.room:room-runtime:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
+    "releaseImplementation"("com.android.billingclient:billing:9.2.1")
     testImplementation("junit:junit:4.13.2")
 }

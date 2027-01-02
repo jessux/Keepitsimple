@@ -67,11 +67,9 @@ object CloudSync {
 object GoogleTasks {
     // tasks : Google Tasks · gmail.send + email : récapitulatif des tâches en retard (voir Recap)
     internal val request = AuthorizationRequest.builder()
-        .setRequestedScopes(listOf(
-            Scope("https://www.googleapis.com/auth/tasks"),
-            Scope("https://www.googleapis.com/auth/gmail.send"),
-            Scope("email")
-        ))
+        .setRequestedScopes(listOf(Scope("https://www.googleapis.com/auth/tasks")) +
+            // Pas d'envoi d'e-mail dans la version Google Play : une autorisation Google de moins à faire valider
+            if (BuildConfig.PLAY) emptyList() else listOf(Scope("https://www.googleapis.com/auth/gmail.send"), Scope("email")))
         .build()
 
     /** Lance la connexion ; [onConsent] reçoit l'écran de consentement à afficher si besoin. */
@@ -114,7 +112,7 @@ object GoogleTasks {
     private val main = Handler(Looper.getMainLooper())
     private val noteTime = Regex("Échéance : (\\d{1,2}):(\\d{2})")
 
-    fun enabled(c: Context) = CloudSync.prefs(c).getBoolean("google", false)
+    fun enabled(c: Context) = CloudSync.prefs(c).getBoolean("google", false) && Pro.unlocked(c)
 
     /** Jeton d'accès (bloquant, hors thread UI). */
     private fun token(c: Context): String =

@@ -31,6 +31,10 @@ class DictateActivity : Activity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) return // rotation : la dictée est déjà en cours
         if (!OnboardingActivity.done(this)) return openKis() // jamais lancée : présentation et autorisations d'abord
+        if (!Pro.unlocked(this)) {
+            MainActivity.pendingOffer = "Le widget fait partie de la version complète."
+            return openKis()
+        }
         try {
             startActivityForResult(
                 Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)

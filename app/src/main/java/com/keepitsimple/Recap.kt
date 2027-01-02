@@ -34,6 +34,7 @@ object Recap {
     private val fmt = DateTimeFormatter.ofPattern("EEEE d MMMM 'à' HH'h'mm", Locale.FRENCH)
 
     fun scheduleDaily(context: Context) {
+        if (BuildConfig.PLAY) return
         var first = LocalDateTime.now().with(time(context)).withSecond(0).withNano(0)
         if (first.isBefore(LocalDateTime.now())) first = first.plusDays(1)
         val pi = PendingIntent.getBroadcast(

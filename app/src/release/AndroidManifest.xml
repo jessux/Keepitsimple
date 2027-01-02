@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Version Google Play : « mediaPlayback » y est réservé à la lecture lancée par l'utilisateur ; un réveil relève de « systemExempted » -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+
+    <application>
+        <service android:name=".AlarmService" android:foregroundServiceType="systemExempted" tools:replace="android:foregroundServiceType" />
+    </application>
+</manifest>
