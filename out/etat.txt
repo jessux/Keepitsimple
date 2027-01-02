@@ -1,0 +1,21 @@
+    topResumedActivity=ActivityRecord{120551174 u0 com.keepitsimple/.OnboardingActivity t7}
+tap Suivant -> 540 1736
+    topResumedActivity=ActivityRecord{120551174 u0 com.keepitsimple/.OnboardingActivity t7}
+    topResumedActivity=ActivityRecord{393289 u0 com.keepitsimple/.MainActivity t8}
+    topResumedActivity=ActivityRecord{393289 u0 com.keepitsimple/.MainActivity t8}
+tap ^Version complète$ -> 894 195
+    topResumedActivity=ActivityRecord{393289 u0 com.keepitsimple/.MainActivity t8}
+tap ^Rendez-vous -> 629 1175
+    topResumedActivity=ActivityRecord{393289 u0 com.keepitsimple/.MainActivity t8}
+tap Ne se répète pas -> 477 1003
+    topResumedActivity=ActivityRecord{393289 u0 com.keepitsimple/.MainActivity t8}
+tap Chaque semaine -> 477 1255
+tap Enregistrer -> 802 1439
+    topResumedActivity=ActivityRecord{393289 u0 com.keepitsimple/.MainActivity t8}
+    topResumedActivity=ActivityRecord{393289 u0 com.keepitsimple/.MainActivity t8}
+    isForeground=true foregroundId=424242 types=0x00000400 foregroundNoti=Notification(channel=alarm_ring shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|NO_CLEAR|FOREGROUND_SERVICE|HIGH_PRIORITY color=0x00000000 category=alarm actions=1 vis=PUBLIC)
+    topResumedActivity=ActivityRecord{158598504 u0 com.keepitsimple/.AlarmActivity t9}
+tap (?i)arrêter -> 540 1128
+0
+    topResumedActivity=ActivityRecord{393289 u0 com.keepitsimple/.MainActivity t8}
+    topResumedActivity=ActivityRecord{34128569 u0 com.keepitsimple/.MainActivity t8}

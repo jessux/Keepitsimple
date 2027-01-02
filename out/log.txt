@@ -1,0 +1,60 @@
+01-02 11:32:12.298  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.l(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:5)
+01-02 11:32:12.298  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.a(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:1737)
+01-02 11:32:12.298  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.a(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:2910)
+01-02 11:32:12.298  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.b(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:86)
+01-02 11:32:12.298  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.a(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:1514)
+01-02 11:32:12.298  3398  5091 W BillingClient: 	at com.android.billingclient.api.o0.call(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:3)
+01-02 11:32:12.298  3398  5091 W BillingClient: 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+01-02 11:32:12.298  3398  5091 W BillingClient: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+01-02 11:32:12.298  3398  5091 W BillingClient: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+01-02 11:32:12.298  3398  5091 W BillingClient: 	at java.lang.Thread.run(Thread.java:1119)
+01-02 11:32:12.301  3398  5091 W BillingClient: Reconnection failed with result: 3
+01-02 11:32:14.302  3398  5091 W BillingClient: There was an exception while unbinding service!
+01-02 11:32:14.302  3398  5091 W BillingClient: java.lang.IllegalArgumentException: Service not registered: com.android.billingclient.api.y0@dd693fa
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:2040)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at android.app.ContextImpl.unbindService(ContextImpl.java:2271)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:953)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.l(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:5)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.a(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:1737)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.a(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:2910)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.b(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:86)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.a(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:1514)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at com.android.billingclient.api.o0.call(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:3)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at java.lang.Thread.run(Thread.java:1119)
+01-02 11:32:14.302  3398  5091 W BillingClient: Reconnection failed with result: 3
+01-02 11:32:14.302  3398  5091 W BillingClient: Max retries reached.
+01-02 11:32:14.302  3398  5091 W BillingClient: There was an exception while unbinding service!
+01-02 11:32:14.302  3398  5091 W BillingClient: java.lang.IllegalArgumentException: Service not registered: com.android.billingclient.api.y0@e172c08
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:2040)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at android.app.ContextImpl.unbindService(ContextImpl.java:2271)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:953)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.l(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:5)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.a(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:1737)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.a(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:2910)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.b(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:86)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.a(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:977)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at com.android.billingclient.api.h0.call(Unknown Source:6)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+01-02 11:32:14.302  3398  5091 W BillingClient: 	at java.lang.Thread.run(Thread.java:1119)
+01-02 11:32:14.304  3398  5091 W BillingClient: Reconnection failed with result: 3
+01-02 11:32:15.304  3398  5091 W BillingClient: There was an exception while unbinding service!
+01-02 11:32:15.304  3398  5091 W BillingClient: java.lang.IllegalArgumentException: Service not registered: com.android.billingclient.api.y0@8e9f5c6
+01-02 11:32:15.304  3398  5091 W BillingClient: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:2040)
+01-02 11:32:15.304  3398  5091 W BillingClient: 	at android.app.ContextImpl.unbindService(ContextImpl.java:2271)
+01-02 11:32:15.304  3398  5091 W BillingClient: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:953)
+01-02 11:32:15.304  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.l(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:5)
+01-02 11:32:15.304  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.a(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:1737)
+01-02 11:32:15.304  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.a(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:2910)
+01-02 11:32:15.304  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.b(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:86)
+01-02 11:32:15.304  3398  5091 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.a(r8-map-id-433f3c30397e83b4325863174164675f1f660e95025431997ec005ccbfb99c1b:977)
+01-02 11:32:15.304  3398  5091 W BillingClient: 	at com.android.billingclient.api.h0.call(Unknown Source:6)
+01-02 11:32:15.304  3398  5091 W BillingClient: 	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+01-02 11:32:15.304  3398  5091 W BillingClient: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+01-02 11:32:15.304  3398  5091 W BillingClient: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+01-02 11:32:15.304  3398  5091 W BillingClient: 	at java.lang.Thread.run(Thread.java:1119)
+01-02 11:32:15.305  3398  5091 W BillingClient: Reconnection failed with result: 3
